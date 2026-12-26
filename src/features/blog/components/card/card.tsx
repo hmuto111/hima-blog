@@ -15,12 +15,6 @@ export const Card = ({ path, article }: Props) => {
   const tagsContainerRef = useRef<HTMLDivElement>(null);
   const tagsRef = useRef<Array<HTMLDivElement | null>>([]);
 
-  const postDate = new Date(article.post);
-  const year = postDate.getFullYear();
-  const month = String(postDate.getMonth() + 1).padStart(2, "0");
-  const day = String(postDate.getDate()).padStart(2, "0");
-  const formattedPostDate = `${year}/${month}/${day}`;
-
   useEffect(() => {
     const container = tagsContainerRef.current;
     if (!container) return;
@@ -98,7 +92,7 @@ export const Card = ({ path, article }: Props) => {
         </div>
         <div className={styles.article_info}>
           <div className={styles.info}>{`閲覧数  ${article.view}`}</div>
-          <div className={styles.info}>{`投稿日  ${formattedPostDate}`}</div>
+          <div className={styles.info}>{`投稿日  ${article.post}`}</div>
         </div>
       </div>
     </Link>

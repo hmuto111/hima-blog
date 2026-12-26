@@ -1,15 +1,13 @@
-import { Outlet } from "react-router";
+import { Outlet, useLoaderData } from "react-router";
+import type { LayoutData } from "@/app/loaders";
 import { BlogLayout } from "@/components/blog-layout/blog-layout";
-import { GlobalSEO } from "@/components/SEO";
 
 const AppRoot = () => {
+  const { tags } = useLoaderData<LayoutData>();
   return (
-    <>
-      <GlobalSEO />
-      <BlogLayout>
-        <Outlet />
-      </BlogLayout>
-    </>
+    <BlogLayout tags={tags}>
+      <Outlet />
+    </BlogLayout>
   );
 };
 

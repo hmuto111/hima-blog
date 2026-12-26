@@ -57,6 +57,7 @@
   white-space: wrap;
   word-break: break-all;
   cursor: pointer;
+  text-decoration: none;
 }
 
 .tag:hover {

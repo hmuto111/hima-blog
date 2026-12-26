@@ -1,14 +1,18 @@
 import { useState } from "react";
-import useWindowSize from "@/features/blog/hooks/useWindowSize";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
+import type { ResponseTag } from "@/types/tag";
 import { paths } from "@/config/paths";
 import { IoSearch } from "react-icons/io5";
 import { SearchBlog } from "../search-blog/search-blog";
 import styles from "./menu.module.css";
 
-export const Menu = ({ role }: { role?: string }) => {
-  const windowSize = useWindowSize();
-  const isMobile = windowSize.width < 768;
+export const Menu = ({
+  role,
+  tags,
+}: {
+  role?: string;
+  tags: ResponseTag[];
+}) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
@@ -28,7 +32,8 @@ export const Menu = ({ role }: { role?: string }) => {
     setIsSearchOpen(!isSearchOpen);
   };
 
-  return isMobile ? (
+  // サーバーでは画面幅がわからないので、両方を描画して CSS で切り替える
+  return (
     <>
       <div className={styles.search_wrapper}>
         <input
@@ -44,7 +49,7 @@ export const Menu = ({ role }: { role?: string }) => {
 
         <div className={styles.overlay} onClick={closeSearch}></div>
         <div className={styles.search_container}>
-          <SearchBlog role={role} onSearch={closeSearch} />
+          <SearchBlog role={role} tags={tags} onSearch={closeSearch} />
         </div>
       </div>
 
@@ -96,20 +101,20 @@ export const Menu = ({ role }: { role?: string }) => {
           </div>
         </nav>
       </div>
-    </>
-  ) : (
-    <div className={styles.menu}>
-      {role === "admin" && (
-        <Link to={paths.admin.home.path} style={{ textDecoration: "none" }}>
-          <p>adminhome</p>
+
+      <div className={styles.menu}>
+        {role === "admin" && (
+          <Link to={paths.admin.home.path} style={{ textDecoration: "none" }}>
+            <p>adminhome</p>
+          </Link>
+        )}
+        <Link to={paths.app.home.path} style={{ textDecoration: "none" }}>
+          <p>home</p>
         </Link>
-      )}
-      <Link to={paths.app.home.path} style={{ textDecoration: "none" }}>
-        <p>home</p>
-      </Link>
-      <Link to={paths.portfolio.path} style={{ textDecoration: "none" }}>
-        <p>portfolio</p>
-      </Link>
-    </div>
+        <Link to={paths.portfolio.path} style={{ textDecoration: "none" }}>
+          <p>portfolio</p>
+        </Link>
+      </div>
+    </>
   );
 };

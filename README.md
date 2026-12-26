@@ -10,7 +10,7 @@ HimaBlog は、@hmuto111 の個人的なブログサイトです。主に私が�
 
 | 役割 | 使うもの |
 |---|---|
-| 画面 | React、React Router、Vite |
+| 画面 | React、React Router、Vite（公開ページは SSR、管理画面は SPA） |
 | API | Void のファイルベースルーティング（Hono） |
 | データベース | Cloudflare D1（Drizzle ORM） |
 | 画像 | Cloudflare R2 |
@@ -24,10 +24,14 @@ HimaBlog は、@hmuto111 の個人的なブログサイトです。主に私が�
 ├── routes            # API。ファイルの場所がそのままURLになる
 │   ├── api/v1/article   # 一般公開の API
 │   ├── api/v1/admin     # 管理者用の API（_middleware.ts でログインを確認する）
-│   └── images           # R2 の画像を返す
+│   ├── images           # R2 の画像を返す
+│   ├── sitemap.xml.ts   # 記事一覧から作るサイトマップ
+│   └── robots.txt.ts
 ├── crons             # 定期実行（未使用画像の削除）
 ├── db                # テーブル定義とマイグレーション
 ├── src
+│   ├── main.ssr.tsx     # サーバーで HTML を作る
+│   ├── main.client.tsx  # ブラウザで動かし始める
 │   ├── server        # API から呼ぶ処理
 │   ├── app           # ページとルーティング
 │   ├── components    # 共通のコンポーネント
@@ -58,6 +62,14 @@ pnpm dev
 | `pnpm lint` | ESLint |
 | `pnpm test` | ビルドしてからテストを実行する |
 | `pnpm db:generate` | `db/schema.ts` の変更からマイグレーションを作る |
+
+## 描画のしくみ
+
+- 公開ページは、サーバーが本文とメタ情報の入った HTML を返します。データの取得は `src/app/loaders.ts` にあり、サーバーでは DB から、ブラウザでは API から読みます。
+- 描画したページは最大10分キャッシュします。記事を投稿、更新、削除すると、キャッシュを消します。ほかの地域のデータセンターには、最大10分は古いページが残ることがあります。閲覧数の表示も最大10分遅れます。
+- 管理画面（`/admin`）はブラウザだけで描画し、検索エンジンには載せません。
+- `/sitemap.xml` はアクセスのたびに記事一覧から作ります。Google Search Console には、公開後に1回だけ登録してください。
+- `VITE_GOOGLE_SITE_VERIFICATION` を設定してビルドすると、Search Console の確認用タグが入ります。
 
 ## 管理者を作る
 

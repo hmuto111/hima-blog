@@ -11,7 +11,7 @@ export const Article = ({ article }: Props) => {
   return (
     <div className={styles.article_body}>
       <div className={styles.article_header}>
-        <div className={styles.article_title}>{article.title}</div>
+        <h1 className={styles.article_title}>{article.title}</h1>
         <div className={styles.article_tags}>
           {article.tag.map((t) => (
             <div className={styles.tag} key={t}>

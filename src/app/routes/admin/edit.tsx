@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router";
 
 import { getArticleContent } from "@/features/blog/api/get-article";
 import {
@@ -37,19 +37,11 @@ const Edit = () => {
 
   useAuth();
 
-  useEffect(() => {
-    if (isEdit && article.title) {
-      document.title = `編集: ${article.title} - Hima Blog`;
-    } else if (isEdit) {
-      document.title = "記事編集 - Hima Blog";
-    } else {
-      document.title = "新規投稿 - Hima Blog";
-    }
-
-    return () => {
-      document.title = "Hima Blog";
-    };
-  }, [isEdit, article.title]);
+  const pageTitle = !isEdit
+    ? "新規投稿"
+    : article.title
+      ? `編集: ${article.title}`
+      : "記事編集";
 
   const tabs: {
     id: number;
@@ -171,6 +163,7 @@ const Edit = () => {
 
   return (
     <div className={styles.editor}>
+      <title>{`${pageTitle} - Hima Blog`}</title>
       {isSubmitting && (
         <div className={styles.loading_overlay}>
           <div className={styles.spinner_container}>

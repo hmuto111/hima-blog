@@ -1,80 +1,32 @@
+import React from "react";
+import { createSearchParams, Link, useNavigate } from "react-router";
 import styles from "./search-blog.module.css";
 import searchIcon from "@/assets/search-icon.svg";
-import { Tag } from "@/types/tag";
-import { getArticleBySearch, getTags } from "@/features/blog/api/get-article";
-import { useNavigate } from "react-router-dom";
-import React, { useEffect, useState } from "react";
+import type { ResponseTag } from "@/types/tag";
 import { paths } from "@/config/paths";
 
 export const SearchBlog = ({
   role,
+  tags,
   onSearch,
 }: {
   role?: string;
+  tags: ResponseTag[];
   onSearch?: () => void;
 }) => {
   const navigate = useNavigate();
-  const [tags, setTags] = useState<Tag[]>([]);
+  const pathname =
+    role === "admin" ? paths.admin.home.path : paths.app.home.path;
 
-  useEffect(() => {
-    const fetchTags = async () => {
-      try {
-        const responseTags = await getTags();
-        const tags = responseTags.map((t) => ({ [t.name]: t.used }));
-        setTags(tags);
-      } catch (error) {
-        console.error("Error fetching tags:", error);
-      }
-    };
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // 日本語の変換を確定する Enter では検索しない
+    if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
 
-    fetchTags();
-  }, []);
+    const word = e.currentTarget.value.trim();
+    if (!word) return;
 
-  const navigateToHome = async (
-    condition: { word: string } | { tag: string }
-  ) => {
-    const path = role === "admin" ? paths.admin.home.path : paths.app.home.path;
-    try {
-      const articles = await getArticleBySearch(condition);
-      navigate(path, {
-        state: {
-          searchResult: {
-            articles: articles,
-            message:
-              articles.length > 0
-                ? `${articles.length}件の記事が見つかりました`
-                : "該当する記事が見つかりませんでした",
-          },
-        },
-      });
-    } catch (error) {
-      console.error("Error fetching article data:", error);
-      navigate(path, {
-        state: {
-          searchResult: {
-            articles: [],
-            message: "記事検索中にエラーが発生しました",
-          },
-        },
-      });
-    } finally {
-      if (onSearch) {
-        onSearch();
-      }
-    }
-  };
-
-  const handleKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key !== "Enter") return;
-
-    const inputValue = e.currentTarget.value;
-    if (!inputValue) return;
-
-    await navigateToHome({ word: inputValue });
-  };
-
-  const handleTagClick = async (tagName: string) => {
-    await navigateToHome({ tag: tagName });
+    navigate({ pathname, search: `?${createSearchParams({ q: word })}` });
+    onSearch?.();
   };
 
   return (
@@ -85,22 +37,18 @@ export const SearchBlog = ({
           type="text"
           className={styles.search_input}
           placeholder="記事を検索..."
-          onKeyDown={(e) => handleKeyDown(e)}
+          onKeyDown={handleKeyDown}
         />
       </div>
       <div className={styles.tags}>
-        {tags.map((tag) => {
-          const [key, value] = Object.entries(tag)[0];
-          return (
-            <div
-              className={styles.tag}
-              key={key}
-              role="button"
-              tabIndex={0}
-              onClick={() => handleTagClick(key)}
-            >{`${key}   ${value}`}</div>
-          );
-        })}
+        {tags.map(({ name, used }) => (
+          <Link
+            className={styles.tag}
+            key={name}
+            to={{ pathname, search: `?${createSearchParams({ tag: name })}` }}
+            onClick={onSearch}
+          >{`${name}   ${used}`}</Link>
+        ))}
       </div>
     </div>
   );

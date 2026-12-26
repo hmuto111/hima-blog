@@ -1,15 +1,14 @@
-import { useEffect } from "react";
+import { PageSEO } from "@/components/SEO";
 
-const NotFound = () => {
-  useEffect(() => {
-    document.title = "ページが見つかりません - Hima Blog";
-
-    return () => {
-      document.title = "Hima Blog";
-    };
-  }, []);
-
-  return <div>notfound</div>;
-};
+const NotFound = () => (
+  <>
+    <PageSEO
+      title="ページが見つかりません"
+      description="お探しのページは存在しないか、削除された可能性があります。"
+      noindex
+    />
+    <div>notfound</div>
+  </>
+);
 
 export default NotFound;

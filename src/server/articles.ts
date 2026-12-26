@@ -111,6 +111,13 @@ export const getArticle = async (id: number) => {
   };
 };
 
+/** サイトマップ用。新しい順 */
+export const listArticleUpdates = () =>
+  db
+    .select({ id: article.id, updated: article.updated })
+    .from(article)
+    .orderBy(desc(article.post), desc(article.id));
+
 /** 使われているタグと、そのタグが付いた記事の数 */
 export const listTags = () =>
   db

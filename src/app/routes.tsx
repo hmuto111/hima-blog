@@ -1,20 +1,27 @@
-import { createBrowserRouter } from "react-router-dom";
-import { RouterProvider } from "react-router-dom";
+import type { RouteObject } from "react-router";
 
 import AppRoot from "./routes/app/root";
 import AdminRoot from "./routes/admin/root";
+import { RouteError } from "./routes/error";
 import Spinner from "@/components/spinner/spinner";
 import { paths } from "@/config/paths";
+import type { DataSource } from "./data";
+import { createLoaders } from "./loaders";
 
-const createAppRouter = () =>
-  createBrowserRouter([
+/** サーバーとブラウザの両方で使うルート定義 */
+export const createRoutes = (source: DataSource): RouteObject[] => {
+  const loaders = createLoaders(source);
+
+  return [
     {
-      path: paths.app.home.path,
       element: <AppRoot />,
+      errorElement: <RouteError />,
       hydrateFallbackElement: <Spinner size="large" />,
+      loader: loaders.layout,
       children: [
         {
           path: paths.app.home.path,
+          loader: loaders.articles,
           lazy: async () => {
             const module = await import("./routes/app/home");
             return { Component: module.default };
@@ -22,6 +29,7 @@ const createAppRouter = () =>
         },
         {
           path: paths.app.blog.path,
+          loader: loaders.article,
           lazy: async () => {
             const module = await import("./routes/app/blog");
             return { Component: module.default };
@@ -38,18 +46,21 @@ const createAppRouter = () =>
     },
     {
       path: paths.admin.login.path,
+      hydrateFallbackElement: <Spinner size="large" />,
       lazy: async () => {
         const module = await import("./routes/admin/login");
         return { Component: module.default };
       },
     },
     {
-      path: paths.admin.root.path,
       element: <AdminRoot />,
+      errorElement: <RouteError />,
       hydrateFallbackElement: <Spinner size="large" />,
+      loader: loaders.layout,
       children: [
         {
           path: paths.admin.home.path,
+          loader: loaders.articles,
           lazy: async () => {
             const module = await import("./routes/admin/home");
             return { Component: module.default };
@@ -73,15 +84,11 @@ const createAppRouter = () =>
     },
     {
       path: "*",
+      loader: loaders.notFound,
       lazy: async () => {
         const module = await import("./routes/not-found");
         return { Component: module.default };
       },
     },
-  ]);
-
-export const AppRouter = () => {
-  const router = createAppRouter();
-
-  return <RouterProvider router={router} />;
+  ];
 };

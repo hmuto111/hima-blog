@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Spinner from "@/components/spinner/spinner";
 import styles from "@/features/admin/styles/login.module.css";
 import { auth } from "void/client/react";
@@ -11,14 +11,6 @@ const AdminLogin = () => {
   const [error, setError] = useState<string | null>(null);
 
   useAuth(true);
-
-  useEffect(() => {
-    document.title = "管理者ログイン - Hima Blog";
-
-    return () => {
-      document.title = "Hima Blog";
-    };
-  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,6 +38,7 @@ const AdminLogin = () => {
 
   return (
     <div className={styles.container}>
+      <title>管理者ログイン - Hima Blog</title>
       <div className={styles.login_box}>
         <h1 className={styles.title}>管理者ログイン</h1>
 

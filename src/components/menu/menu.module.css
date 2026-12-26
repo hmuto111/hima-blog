@@ -156,6 +156,19 @@
   color: #007bff;
 }
 
+@media (max-width: 768px) {
+  .menu {
+    display: none;
+  }
+}
+
+@media (min-width: 769px) {
+  .search_wrapper,
+  .hamburger_menu_wrapper {
+    display: none;
+  }
+}
+
 @media (max-width: 480px) {
   .search_container {
     width: 275px;
