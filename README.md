@@ -6,130 +6,104 @@ HimaBlog は、@hmuto111 の個人的なブログサイトです。主に私が�
 
 ## 技術スタック
 
-### フロントエンド
+[Void](https://void.cloud) を使い、画面と API を1つの Cloudflare Worker として動かします。
 
-- React + TypeScript
-- Vite
-- React Router
-- Axios
-
-### バックエンド
-
-- Hono + TypeScript
-- Prisma (PostgreSQL)
-- Docker (PostgreSQL)
-- JWT 認証 (hono/jwt)
+| 役割 | 使うもの |
+|---|---|
+| 画面 | React、React Router、Vite |
+| API | Void のファイルベースルーティング（Hono） |
+| データベース | Cloudflare D1（Drizzle ORM） |
+| 画像 | Cloudflare R2 |
+| 認証 | Better Auth（メールアドレスとパスワード） |
+| 定期実行 | Cron Triggers |
 
 ## ディレクトリ構成
 
-### フロントエンド
-
 ```
 .
-├── app                   # アプリケーションのルートディレクトリ
-│   └── routes            # アプリケーションの各ページを格納する
-│       ├── admin         # 管理者用ページを格納する
-│       └── app           # アプリケーションページを格納する
-├── assets                # 画像やフォントなど静的なファイルを格納する
-├── components            # アプリケーションに共通なコンポーネントを格納する
-├── config                # パスなどのグローバルな設定を格納する
-├── features              # 機能ごとのモジュールを格納
-│   ├── admin
-│   │   ├── api           # 機能で使用するAPI関連のモジュールを格納する
-│   │   ├── components    # 機能で使用するコンポーネントを格納する
-│   │   ├── hooks         # 機能で使用するフックスを格納する
-│   │   ├── styles        # 機能で使用するスタイルを格納する
-│   │   ├── types         # 機能で使用する型定義を格納する
-│   │   └── utils         # 機能で使用するユーティリティ関数を格納する
-│   └── blog
-├── lib                   # ライブラリ等を格納する
-│   └── api-client.ts
-└── types                 # アプリケーションに共通な型定義を格納する
+├── routes            # API。ファイルの場所がそのままURLになる
+│   ├── api/v1/article   # 一般公開の API
+│   ├── api/v1/admin     # 管理者用の API（_middleware.ts でログインを確認する）
+│   └── images           # R2 の画像を返す
+├── crons             # 定期実行（未使用画像の削除）
+├── db                # テーブル定義とマイグレーション
+├── src
+│   ├── server        # API から呼ぶ処理
+│   ├── app           # ページとルーティング
+│   ├── components    # 共通のコンポーネント
+│   └── features      # 機能ごとのモジュール（admin、blog）
+├── scripts           # 旧環境からのデータ移行
+├── tests
+├── auth.ts           # 認証の設定
+├── env.ts            # 環境変数の定義
+└── void.config.ts    # Void の設定
 ```
 
-### バックエンド
+## 開発
 
-```
-.
-├── docker                # dockerに関するファイルを格納する
-│   ├── compose.yml       # docker-composeファイル
-│   ├── image             # 各イメージを格納する
-│   └── postgres          # postgresDBの初期化SQLを格納する
-│       └── init
-│           └── init.sql
-├── prisma                # prismaのスキーマ設定を格納する
-│   └── schema.prisma
-├── public                # 外部に公開する画像を格納する
-│   └── images
-└── src
-    ├── domain            # 共通するアプリケーションの処理を格納する
-    │   ├── article
-    │   │   ├── createArticle.ts
-    │   │   ├── deleteArticle.ts
-    │   │   ├── getArticle.ts
-    │   │   └── updateArticle.ts
-    │   └── auth.ts
-    ├── lib               # ライブラリ等を格納する
-    │   └── prisma-client.ts
-    ├── routes            # 各エンドポイント等を格納する
-    │   ├── admin
-    │   │   ├── adminRouter.ts
-    │   │   ├── api       # 機能で使用するエンドポイントを格納する
-    │   │   └── types     # 機能で使用する型定義を格納する
-    │   └── web
-    │       ├── api
-    │       ├── types
-    │       └── webRouter.ts
-    ├── schema            # prismaのスキーマを格納する
-    ├── scripts           # 定期実行するスクリプトを格納する
-    │   └── cleanup-unused-images.ts
-    ├── utils             # ユーティリティ関数を格納する
-    │
-    └── index.ts          # サーバー設定を記述する
-```
-
-## セットアップ
-
-### 環境変数
-
-各.env.sample を参照
-
-### インストール・起動
+Node.js 24.22 以上と pnpm が必要です。D1 と R2 はローカルで動くので、Docker や Cloudflare のアカウントはいりません。
 
 ```bash
-# フロントエンド
-cd frontend
-pnpm i
-pnpm run dev
-
-# バックエンド
-cd backend
-pnpm i
-npx prisma generate
-pnpm run dev
-
-# DB
-cd backend/docker
-
-docker compose up -d
-# または
-docker compose up
+pnpm install
+echo 'ADMIN_SETUP_TOKEN=local-setup-token' > .env
+pnpm db:migrate
+pnpm dev
 ```
 
-## API 仕様
+`http://localhost:5173` で開きます。管理画面は `/admin/login` です。最初に、下の「管理者を作る」の手順で管理者を作ってください。
 
-- `/api/v1/*` - 一般ユーザー向け API
-- `/admin/v1/*` - 管理者向け API
+| コマンド | 内容 |
+|---|---|
+| `pnpm typecheck` | 型チェック |
+| `pnpm lint` | ESLint |
+| `pnpm test` | ビルドしてからテストを実行する |
+| `pnpm db:generate` | `db/schema.ts` の変更からマイグレーションを作る |
 
-## 機能
+## 管理者を作る
 
-### ユーザー側
+`ADMIN_SETUP_TOKEN` を送った人だけが登録できます。`URL` は対象の環境に合わせてください。
 
-- 記事の閲覧機能
-- タグ・複数単語による記事検索機能
+```bash
+URL=http://localhost:5173
+curl "$URL/api/auth/sign-up/email" \
+  -H "content-type: application/json" \
+  -H "origin: $URL" \
+  -H "x-admin-setup-token: local-setup-token" \
+  -d '{"name":"admin","email":"you@example.com","password":"長いパスワード"}'
+```
 
-### 管理者側
+## デプロイ
 
-- JWT 認証によるログイン機能
-- 記事の投稿・削除・編集機能
-- 画像アップロード機能
+```bash
+pnpm void connect --platform cloudflare   # 初回だけ。ブラウザでログインする
+pnpm run deploy
+```
+
+`pnpm deploy` は pnpm の別のコマンドなので、`run` を付けてください。D1、R2、Cron Triggers の作成と、マイグレーションの適用も同時に行われます。生成された `void.lock.json` はコミットしてください。
+
+初回のデプロイ後に、管理者を作ります。
+
+1. `pnpm void secret put ADMIN_SETUP_TOKEN` で、推測されにくい長い文字列を設定する
+2. 「管理者を作る」の `URL` とトークンを本番のものに変えて実行する
+3. `pnpm void secret delete ADMIN_SETUP_TOKEN` で消す。消すと、誰も新規登録できなくなる
+
+## 旧環境（PostgreSQL + S3）からのデータ移行
+
+記事を投稿する前の、空の D1 に対して1回だけ実行します。旧環境は読み取るだけで、変更しません。`psql` が必要です。
+
+```bash
+# 1. 記事を migration-data/import.sql に、画像を migration-data/images/ に書き出す
+DATABASE_URL='postgresql://...' AWS_IMAGE_STORE_URL='https://...' \
+  node scripts/export-postgres.mjs
+
+# 2. D1 に取り込む（--remote を外すとローカルに入る）
+pnpm void db execute --remote --file migration-data/import.sql
+
+# 3. R2 に画像を入れる。バケット名は void.lock.json か Cloudflare の画面で確認する
+BUCKET=バケット名
+for file in migration-data/images/*; do
+  npx wrangler r2 object put "$BUCKET/images/$(basename "$file")" --file "$file" --remote
+done
+```
+
+記事の ID は変わらないので、`/blog/:id` の URL はそのまま使えます。管理者のアカウントは移行されないので、作り直してください。

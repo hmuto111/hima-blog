@@ -1,0 +1,29 @@
+{
+  "extends": "./.void/tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    // extends 先の paths は上書きされるので、Void の分もここに書く
+    "paths": {
+      "@/*": ["./src/*"],
+      "@schema": ["./db/schema.ts"],
+      "void/db": ["./.void/db.d.ts"],
+      "void/routes": ["./.void/routes.d.ts"]
+    },
+    "types": ["vite/client", "void/env", "node"]
+  },
+  "include": [
+    "src", "routes", "crons", "db", "tests",
+    "auth.ts", "env.ts", "vite.config.ts", "void.config.ts"
+  ]
+}
